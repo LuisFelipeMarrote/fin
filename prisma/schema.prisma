@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  // Connection URL is now configured in prisma.config.ts
+}
+
+model User {
+  id        String     @id @default(cuid())
+  name      String
+  email     String
+  password  String
+  eventLogs EventLog[]
+}
+
+model Owner {
+  id              String  @id @default(cuid())
+  name            String
+  phone           String
+  address         String
+  additional_info String?
+  adopts          Adopt[]
+}
+
+model Pet {
+  id           String    @id @default(cuid())
+  name         String
+  castrated    Boolean
+  gender       String?
+  health_issues String?
+  birth        DateTime?
+  adopt        Adopt?
+}
+
+model Adopt {
+  id        String  @id @default(cuid())
+  check     Boolean
+  agreement Boolean
+  date      DateTime
+  pet_id    String  @unique
+  pet       Pet     @relation(fields: [pet_id], references: [id])
+  owner_id  String
+  owner     Owner   @relation(fields: [owner_id], references: [id])
+}
+
+
+model EventLog {
+  id      Int      @id @default(autoincrement())
+  action  String
+  date    DateTime
+  status  String
+  error_message String
+  user_id String
+  user    User     @relation(fields: [user_id], references: [id])
+}

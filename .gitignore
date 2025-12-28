@@ -1,0 +1,12 @@
+node_modules
+# Keep environment variables out of version control
+.env
+
+#Prisma and mysql files
+/src/generated/prisma
+/prisma/migrations
+/mysql-data
+
+#Test files
+Luis_gatos_2025.xlsx
+/teste.js
