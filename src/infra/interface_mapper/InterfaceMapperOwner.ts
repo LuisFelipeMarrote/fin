@@ -1,6 +1,4 @@
-import { Owner } from "../../entity/Owner.js";
+import Owner from "../../domain/entity/Owner.js";
+import InterfaceMapperBase from "./InterfaceMapperBase.js";
 
-export default interface InterfaceMapperOwner {
-    fromPersistence(raw: any): Owner;
-    toPersistence(owner: Owner): any; 
-}
+export default interface InterfaceMapperOwner extends InterfaceMapperBase<Owner> {}

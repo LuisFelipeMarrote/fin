@@ -1,6 +1,6 @@
 export default class BaseEntity {
     private id?: string;
-    
+
     constructor(id?: string) {
         this.id = id;
     }
@@ -9,8 +9,7 @@ export default class BaseEntity {
         this.id = id;
     }
 
-    getId(): string | undefined{
+    getId(): string | undefined {
         return this.id;
     }
-
 }

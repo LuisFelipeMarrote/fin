@@ -1,10 +1,6 @@
-import { Owner } from "../../entity/Owner.js";
+import Owner from "../../domain/entity/Owner.js";
+import InterfaceBaseRepository from "./InterfaceBaseRepository.js";
 
-export default interface InterfaceOwnerRepository {
-    save(owner: Owner): any;
-    findAll(): Owner[];
-    findById(id: string): Owner;
-    update(owner: Owner): any;
-    delete(id: string): any;
-    
+export default interface InterfaceOwnerRepository extends InterfaceBaseRepository<Owner> {
+    findAll(): Promise<Owner[]>;
 }

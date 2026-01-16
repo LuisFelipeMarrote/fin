@@ -13,7 +13,10 @@
   "license": "ISC",
   "devDependencies": {
     "@prisma/adapter-mariadb": "^7.1.0",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^24.6.0",
     "@typescript-eslint/eslint-plugin": "^8.45.0",
     "@typescript-eslint/parser": "^8.45.0",
@@ -25,7 +28,14 @@
   },
   "dependencies": {
     "@prisma/client": "^7.1.0",
+    "@types/file-type": "^10.6.0",
+    "@types/multer": "^2.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
     "dotenv": "^17.2.3",
+    "file-type": "^21.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.0.2",
     "prisma": "^7.1.0",
     "xlsx": "^0.18.5"
   }

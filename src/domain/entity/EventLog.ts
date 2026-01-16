@@ -1,4 +1,4 @@
-export class EventLog {
+export default class EventLog {
     private id?: string;
     private action: string;
     private date: Date;

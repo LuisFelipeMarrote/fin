@@ -1,10 +1,7 @@
-import { EventLog } from "../../entity/EventLog.js";
+import EventLog from "../../domain/entity/EventLog.js";
+import InterfaceBaseRepository from "./InterfaceBaseRepository.js";
 
-
-export default interface InterfaceEventLogRepository {
-    save(eventLog: EventLog): any;
+export default interface InterfaceEventLogRepository
+    extends InterfaceBaseRepository<EventLog> {
     findAll(): EventLog[];
-    findById(id: string): EventLog;
-    update(eventLog: EventLog): EventLog;
-    // delete(id: string): any;
 }

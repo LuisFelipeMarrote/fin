@@ -1,10 +1,7 @@
-import { Pet } from "../../entity/Pet.js";
+import Pet from "../../domain/entity/Pet.js";
+import InterfaceBaseRepository from "./InterfaceBaseRepository.js";
 
-export default interface InterfacePetRepository {
-    save(pet: Pet): Promise<any>;
-    findAll(): Pet[];
-    findById(id: string): Pet;
+export default interface InterfacePetRepository extends InterfaceBaseRepository<Pet> {
+    findAll(): Promise<Pet[]>;
     findAllAvailable(): Promise<Pet[]>;
-    update(pet: Pet): any;
-    delete(id: string): any;
 }

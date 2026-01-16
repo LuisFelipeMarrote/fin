@@ -12,7 +12,7 @@ const adapter = new PrismaMariaDb({
     });
 
 const prismaClientSingleton = () => {
-    return new PrismaClient({ adapter })
+    return new PrismaClient({ adapter: adapter })
 }
 
 declare const globalThis: {

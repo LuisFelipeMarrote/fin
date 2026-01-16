@@ -1,12 +1,8 @@
-import { Adoption } from "../../entity/Adoption.js";
+import Adoption from "../../domain/entity/Adoption.js";
+import InterfaceBaseRepository from "./InterfaceBaseRepository.js";
 
-
-export default interface InterfaceAdoptionRepository {
-    save(adoption: Adoption): any;
-    findAll(): Adoption[];
-    findById(id: string): Adoption;
-    findByPetId(pet_id: string): Adoption | null;
-    update(adoption: Adoption): Adoption;
-    delete(id: string): any;
-    
+export default interface InterfaceAdoptionRepository extends InterfaceBaseRepository<Adoption> {
+    findAll(): Promise<Adoption[]>;
+    findByPetId(pet_id: string): Promise<Adoption | null>;
+    findUnchecked(limit_date: Date): Promise<Adoption[]>;
 }
