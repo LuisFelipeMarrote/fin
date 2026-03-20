@@ -1,5 +1,6 @@
 import express, { Router } from "express";
 import multer from "multer";
+import sharp from "sharp";
 
 import TransferXLSXData from "../services/TransferXLSXData.js";
 import GetAvailablePets from "../../usecases/Pets/GetAvailablePets.js";
@@ -11,9 +12,22 @@ import Adopt from "../../usecases/Adopt.js";
 import { DeniedPermissionError } from "../errors/Errors.js";
 import UpdatePet from "../../usecases/Pets/UpdatePet.js";
 import DeletePet from "../../usecases/Pets/DeletePet.js";
+import GenerateTokenForAdoptionFormRequest from "../../usecases/GenerateTokenForAdoptionFormRequest.js";
+import { RepositoryContainer } from "../prisma/RepositoryContainer.js";
+import AddPetPhoto from "../../usecases/Photo/AddPetPhoto.js";
+import PhotoStorageServiceInterface from "../interface_services/PhotoStorageServiceInterface.js";
+import S3Service from "../services/S3Service.js";
+import RedisService from "../services/RedisService.js";
 
-export default function GetProtectedRouter(repositoryContainer: any): Router {
+// depois posso fazer um container para os serviços, para isso seria bom fazer uma interface para o redis, por enquanto é isso.
+export default function GetProtectedRouter(
+    repositoryContainer: RepositoryContainer,
+    redisService: RedisService
+): Router {
     const protected_router = express.Router();
+    const upload_image = multer({
+        storage: multer.memoryStorage(),
+    });
     const upload = multer({
         storage: multer.memoryStorage(),
         limits: {
@@ -21,13 +35,15 @@ export default function GetProtectedRouter(repositoryContainer: any): Router {
         },
     });
 
+    const photoStorage: PhotoStorageServiceInterface = new S3Service(redisService);
+
     protected_router.get("/me", async (req, res) => {
         try {
             const id = req.user.id;
             const refreshUser = new RefreshUser(repositoryContainer.user);
             const user = await refreshUser.execute(id);
             const { password, role, ...user_data } = user.toObject();
-            res.status(201).send(user_data);
+            res.status(200).send(user_data);
         } catch (error) {
             console.log(error);
             res.status(400).send(`Falha no GET /me: ${error}`);
@@ -72,26 +88,91 @@ export default function GetProtectedRouter(repositoryContainer: any): Router {
         }
     });
 
-    protected_router.get("/pets/available", async (req, res) => {
+    protected_router.post("/adopt", async (req, res) => {
         try {
-            const getAvailablePets = new GetAvailablePets(repositoryContainer.pet);
-            const pets = await getAvailablePets.execute();
-            const presented_pets: any[] = pets.map((pet) => pet.toObject());
-            res.status(200).send(presented_pets);
+            const data = req.body;
+            const adopt = new Adopt(repositoryContainer.adoption, repositoryContainer.pet);
+            await adopt.execute({
+                owner_id: data.owner_id,
+                pet_id: data.pet_id,
+                new_name: data.def_name,
+                date: data.date,
+            }); // talvez seja necessário alguma conversão de date.
+            res.status(201).send();
         } catch (error) {
             console.log(error);
-            res.status(400).send(`Falha no /available: ${error}`);
+            res.status(400).send(`Falha no POST /adopt: ${error}`);
         }
     });
 
     protected_router.get("/pets", async (req, res) => {
         try {
-            const getAllPets = new GetAllPets(repositoryContainer.pet);
-            const data: any[] = await getAllPets.execute();
+            const { page: query_page, pageSize: query_page_size } = req.query;
+            let page: number = query_page ? Number(query_page) : 1;
+            let pageSize: number = query_page_size ? Number(query_page_size) : 15;
+            const getAllPets = new GetAllPets(repositoryContainer.pet, repositoryContainer.photo, photoStorage);
+            const data: any = await getAllPets.execute({ currentPage: page, pageSize: pageSize });
             res.status(200).send(data);
         } catch (error) {
             console.log(error);
-            res.status(400).send(`Falha no /available: ${error}`);
+            res.status(400).send(`Falha no GET /pets: ${error}`);
+        }
+    });
+
+    protected_router.get("/pets/available", async (req, res) => {
+        try {
+            const { page: query_page } = req.query;
+            let page: number = query_page ? Number(query_page) : 1;
+            let pageSize: number = 15;
+            const getAvailablePets = new GetAvailablePets(
+                repositoryContainer.pet,
+                repositoryContainer.photo,
+                photoStorage
+            );
+            const data = await getAvailablePets.execute({ currentPage: page, pageSize: pageSize });
+            res.status(200).send(data);
+        } catch (error) {
+            console.log(error);
+            res.status(400).send(`Falha no GET /pets/available: ${error}`);
+        }
+    });
+
+    protected_router.get("/pets/needs-castration", async (req, res) => {
+        try {
+            const { date: query_date, page: query_page } = req.query;
+            let date: Date | undefined;
+            let page: number = query_page ? Number(query_page) : 1;
+            let pageSize: number = 15;
+
+            if (query_date) {
+                if (typeof query_date !== "string") {
+                    return res.status(400).json({ error: "Invalid date parameter" });
+                }
+
+                const parsed = new Date(query_date);
+                if (!parsed) {
+                    return res.status(400).json({
+                        error: "Invalid date format. Use YYYY-MM-DD",
+                    });
+                }
+
+                date = parsed;
+            }
+
+            const findPetsToBeCastrated = new FindPetsToBeCastrated(
+                repositoryContainer.pet,
+                repositoryContainer.photo,
+                photoStorage
+            );
+            const data: any = await findPetsToBeCastrated.execute({
+                currentPage: page,
+                pageSize: pageSize,
+                date: date,
+            });
+            res.status(200).send(data);
+        } catch (error) {
+            console.log(error);
+            res.status(400).send(`Falha no GET /pets/unchecked-adoptions: ${error}`);
         }
     });
 
@@ -123,51 +204,44 @@ export default function GetProtectedRouter(repositoryContainer: any): Router {
         }
     });
 
-    protected_router.get("/pets/needs-castration", async (req, res) => {
+    protected_router.post("/adoption-form-request", async (req, res) => {
         try {
-            const { date: query_date } = req.query;
-            let date: Date | undefined;
-            if (query_date) {
-                if (typeof query_date !== "string") {
-                    return res.status(400).json({ error: "Invalid date parameter" });
-                }
-
-                const parsed = new Date(query_date);
-                if (!parsed) {
-                    return res.status(400).json({
-                        error: "Invalid date format. Use YYYY-MM-DD",
-                    });
-                }
-
-                date = parsed;
-            }
-
-            const findPetsToBeCastrated = new FindPetsToBeCastrated(
+            const data = req.body;
+            const generateTokenForAdoptionFormRequest = new GenerateTokenForAdoptionFormRequest(
+                repositoryContainer.user,
+                repositoryContainer.form_request,
                 repositoryContainer.adoption,
                 repositoryContainer.pet
             );
-            const data: any[] = await findPetsToBeCastrated.execute(date);
-            res.status(200).send(data);
+            const token = await generateTokenForAdoptionFormRequest.execute({
+                user_id: req.user.id,
+                pet_id: data.pet_id,
+                expiresAt: data.expiresAt ? new Date(data.expiresAt) : data.expiresAt,
+            });
+            res.status(200).send(token);
         } catch (error) {
             console.log(error);
-            res.status(400).send(`Falha no GET /pets/unchecked-adoptions: ${error}`);
+            res.status(400).send(`Falha no POST /adoption-form-request: ${error}`);
         }
     });
 
-    protected_router.post("/adopt", async (req, res) => {
+    protected_router.post("/pets/:id/photo", upload_image.single("image"), async (req, res) => {
         try {
-            const data = req.body;
-            const adopt = new Adopt(repositoryContainer.adoption, repositoryContainer.pet);
-            await adopt.execute({
-                owner_id: data.owner_id,
-                pet_id: data.pet_id,
-                new_name: data.def_name,
-                date: data.date,
-            }); // talvez seja necessário alguma conversão de date.
-            res.status(201).send();
+            const pet_id = req.params.id;
+            if (!req.file) throw new Error("No image uploaded.");
+            const addPetPhoto = new AddPetPhoto(photoStorage, repositoryContainer.photo);
+            const metadata = await sharp(req.file.buffer).metadata();
+            addPetPhoto.execute(
+                req.file.buffer,
+                req.file.mimetype,
+                pet_id,
+                metadata.autoOrient.width,
+                metadata.autoOrient.height
+            );
+            res.status(200).send();
         } catch (error) {
             console.log(error);
-            res.status(400).send(`Falha no POST /adopt: ${error}`);
+            res.status(400).send(`Falha no POST /pets/:id/photo: ${error}`);
         }
     });
 

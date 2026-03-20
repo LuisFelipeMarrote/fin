@@ -8,17 +8,17 @@ export default class PrismaUser implements InterfaceUserRepository {
     private prisma;
     private mapper: InterfaceUserMapper;
 
-    constructor (prisma: PrismaClient) {
-        this.prisma = prisma;     
+    constructor(prisma: PrismaClient) {
+        this.prisma = prisma;
         this.mapper = new PrismaUserMapper();
     }
 
-// tem que encriptar a senha.
-async save(user: User): Promise<any> {
+    // tem que encriptar a senha.
+    async save(user: User): Promise<any> {
         const raw = this.mapper.toPersistence(user);
         const result = await this.prisma.user.create({
-            data: raw
-        })
+            data: raw,
+        });
         return result.id;
     }
 
@@ -26,10 +26,10 @@ async save(user: User): Promise<any> {
         const raw = await this.prisma.user.findUnique({
             where: {
                 email: email,
-                password: password
-            } 
-        })
-        if(!raw) return null;
+                password: password,
+            },
+        });
+        if (!raw) return null;
         const user = this.mapper.fromPersistence(raw);
         return user;
     }
@@ -37,10 +37,10 @@ async save(user: User): Promise<any> {
     async findById(id: string): Promise<User | null> {
         const raw = await this.prisma.user.findUnique({
             where: {
-                id: id
-            } 
-        })
-        if(!raw) return null;
+                id: id,
+            },
+        });
+        if (!raw) return null;
         const user = this.mapper.fromPersistence(raw);
         return user;
     }

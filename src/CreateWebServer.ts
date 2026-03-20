@@ -7,6 +7,8 @@ import cookieParser from "cookie-parser";
 import PrismaContainer from "./infra/prisma/PrismaContainer.js";
 import GetPublicRouter from "./infra/routers/public_router.js";
 import GetProtectedRouter from "./infra/routers/protected_router.js";
+import RedisClient from "./lib/RedisClient.js";
+import RedisService from "./infra/services/RedisService.js";
 
 declare global {
     namespace Express {
@@ -45,11 +47,15 @@ export async function CreateWebServer(): Promise<Application> {
     }
 
     const prismaContainer = new PrismaContainer();
-    await prismaContainer.start();
+    const redisClient = new RedisClient();
+
+    await Promise.all([redisClient.connect(), prismaContainer.start()]);
+
     const repositoryContainer = prismaContainer.get();
+    const redisService = new RedisService(redisClient.get());
 
     app.use("/api", GetPublicRouter(repositoryContainer));
-    app.use("/api", authenticateToken, GetProtectedRouter(repositoryContainer));
+    app.use("/api", authenticateToken, GetProtectedRouter(repositoryContainer, redisService));
 
     return app;
 }

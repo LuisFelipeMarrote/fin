@@ -3,18 +3,28 @@ import InterfaceMapperOwner from "../../interface_mapper/InterfaceMapperOwner.js
 
 export default class PrismaOwnerMapper implements InterfaceMapperOwner {
     fromPersistence(raw: any): Owner {
-        throw new Error("Method not implemented.");
+        const owner = new Owner({
+            id: raw.id,
+            name: raw.name,
+            email: raw.email,
+            person_id: raw.person_id,
+            phone_number: raw.phone,
+            address: raw.address,
+            additional_info: raw.additional_info,
+        });
+        return owner;
     }
 
     toPersistence(owner: Owner): any {
-        const raw = owner.toObject(); 
+        const object = owner.toObject();
         return {
-            id: raw.id,
-            name: raw.name,
-            phone: raw.phone_number,
-            address: raw.address,
-            additional_info: raw.additional_info,
-        }
+            id: object.id,
+            name: object.name,
+            email: object.email,
+            person_id: object.person_id,
+            phone: object.phone_number,
+            address: object.address,
+            additional_info: object.additional_info,
+        };
     }
-    
 }

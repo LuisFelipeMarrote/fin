@@ -47,24 +47,28 @@ export default class Pet extends BaseEntity {
     // e retornar true caso eles não estejam castrados.
     // pois significa que devem ser
     needsToBeCastrated(now: Date): boolean {
-        console.log(`Id: ${this.getId()}`);
-        console.log(`Castrated: ${this.castrated}`);
         if (this.castrated) return false;
         const treshold: Date = new Date(now.setDate(now.getDate() + 7));
-        console.log(`Treshold: ${treshold}`);
-        console.log(`Gender: ${this.gender}`);
         if (this.gender == "female" || !this.gender) {
             treshold.setMonth(treshold.getMonth() - 5);
         } else {
             treshold.setMonth(treshold.getMonth() - 6);
         }
-        console.log(`Birth: ${this.birth}`);
         if (!this.birth || treshold > this.birth) return true;
         return false;
     }
 
     isCastrated(): boolean {
         return this.castrated;
+    }
+
+    displayInfo(): any {
+        return {
+            name: this.name,
+            castrated: this.castrated,
+            gender: this.gender,
+            birth: this.birth,
+        };
     }
 
     public genderValidation(input: string): Gender {

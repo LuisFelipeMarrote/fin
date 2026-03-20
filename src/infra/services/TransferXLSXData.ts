@@ -11,6 +11,7 @@ import Pet from "../../domain/entity/Pet.js";
 import Owner from "../../domain/entity/Owner.js";
 import Adoption from "../../domain/entity/Adoption.js";
 import User from "../../domain/entity/User.js";
+import { randomUUID } from "crypto";
 
 type xslxImport = {
     nome: string;
@@ -52,6 +53,7 @@ export default class TransferXLSXData {
         const jsonData: xslxImport[] = XLSX.utils.sheet_to_json(worksheet);
 
         const parsed_data: any[] = jsonData.map((petXLSX: xslxImport) => {
+            const person_id = crypto.randomUUID();
             return {
                 pet: new Pet({
                     name: petXLSX.nome,
@@ -60,7 +62,9 @@ export default class TransferXLSXData {
                 }),
                 owner: new Owner({
                     name: petXLSX.adotante,
-                    phone_number: this.parsePhoneNumber(String(petXLSX.telefone)),
+                    email: `${person_id}@gmail.com`, // fazendo um jeitinho, mas isso ta errado.
+                    person_id: person_id, // fazendo um jeitinho, mas isso ta errado.
+                    phone_number: PhoneNumber.parse(String(petXLSX.telefone)),
                     address: petXLSX.endereco,
                 }),
                 date: this.parseAdoptionDate(petXLSX.data_adocao),
@@ -100,18 +104,6 @@ export default class TransferXLSXData {
         if (!type || type.ext !== "xlsx") {
             throw new Error("Invalid XLSX file");
         }
-    }
-
-    private parsePhoneNumber(telefone_raw: string): PhoneNumber {
-        const telefone_filtered = telefone_raw.trim().replaceAll(" ", "").replaceAll("-", "");
-        if (telefone_filtered.startsWith("(")) {
-            let area_code = telefone_filtered.slice(1, 3);
-            let digits = telefone_filtered.slice(4, 13);
-            return new PhoneNumber(area_code, digits);
-        }
-        let area_code = telefone_filtered.slice(0, 2);
-        let digits = telefone_filtered.slice(2, 11);
-        return new PhoneNumber(area_code, digits);
     }
 
     private parseAdoptionDate(date_raw: string | number) {

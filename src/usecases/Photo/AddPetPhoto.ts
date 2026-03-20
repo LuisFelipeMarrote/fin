@@ -1,0 +1,26 @@
+import Photo from "../../domain/entity/Photo.js";
+import InterfacePhotoRepository from "../../infra/interface_repository/InterfacePhotoRepository.js";
+import PhotoStorageServiceInterface from "../../infra/interface_services/PhotoStorageServiceInterface.js";
+
+export default class AddPetPhoto {
+    constructor(
+        readonly photoStorageService: PhotoStorageServiceInterface,
+        readonly photoRepository: InterfacePhotoRepository
+    ) {}
+
+    async execute(buffer: Buffer, format: string, pet_id: string, width: number, height: number) {
+        const name = crypto.randomUUID();
+
+        const photo = new Photo({
+            id_resource: pet_id,
+            resource_name: "pet",
+            name: name,
+            format: format,
+            width: width,
+            height: height,
+        });
+
+        await Promise.all([this.photoStorageService.save(buffer, name, format), this.photoRepository.save(photo)]); // works for now, but i think this leads up to some erros
+        // if it can't upload to aws. not sure. i will test it and find out.
+    }
+}

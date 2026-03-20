@@ -8,16 +8,16 @@ export default class PrismaOwner implements InterfaceOwnerRepository {
     private prisma;
     private mapper: InterfaceMapperOwner;
 
-    constructor (prisma: PrismaClient) {
-        this.prisma = prisma;     
+    constructor(prisma: PrismaClient) {
+        this.prisma = prisma;
         this.mapper = new PrismaOwnerMapper();
     }
-    
+
     async save(owner: Owner): Promise<any> {
         const raw = this.mapper.toPersistence(owner);
         const result = await this.prisma.owner.create({
-            data: raw
-        })
+            data: raw,
+        });
         return result.id;
     }
 
@@ -29,6 +29,17 @@ export default class PrismaOwner implements InterfaceOwnerRepository {
         throw new Error("Method not implemented.");
     }
 
+    async findByUnique(params: { email?: string; person_id?: string }): Promise<Owner | null> {
+        const raw = await this.prisma.owner.findUnique({
+            where: {
+                email: params.email,
+                person_id: params.person_id,
+            },
+        });
+        if (!raw) return null;
+        return this.mapper.fromPersistence(raw);
+    }
+
     async update(owner: Owner): Promise<Owner> {
         throw new Error("Method not implemented.");
     }
@@ -36,6 +47,4 @@ export default class PrismaOwner implements InterfaceOwnerRepository {
     async delete(id: string): Promise<any> {
         throw new Error("Method not implemented.");
     }
-
-
 }

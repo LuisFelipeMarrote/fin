@@ -40,21 +40,6 @@ export default class PrismaAdoption implements InterfaceAdoptionRepository {
         return adoption;
     }
 
-    async findUnchecked(limit_date: Date): Promise<Adoption[]> {
-        const results = await this.prisma.adopt.findMany({
-            where: {
-                check: false,
-                date: {
-                    gte: limit_date,
-                },
-            },
-        });
-        const adoptions: Adoption[] = results.map((result) => {
-            return this.mapper.fromPersistence(result);
-        });
-        return adoptions;
-    }
-
     update(adoption: Adoption): Promise<Adoption> {
         throw new Error("Method not implemented.");
     }

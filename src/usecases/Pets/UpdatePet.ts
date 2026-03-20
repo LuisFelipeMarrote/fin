@@ -20,10 +20,6 @@ export default class UpdatePet {
             health_issues: params.health_issues,
             birth: params.birth,
         });
-        console.log(params.birth);
-        console.log(params.birth instanceof Date);
-        const data = pet.toObject();
-        console.log(data);
         const updated_pet = await this.petRepository.update(pet);
         if (!updated_pet) throw new Error("Couldn't update pet.");
         return updated_pet.toObject();
