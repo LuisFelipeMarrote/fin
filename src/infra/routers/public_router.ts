@@ -7,6 +7,7 @@ import User from "../../domain/entity/User.js";
 import SaveFormResponse from "../../usecases/SaveFormResponse.js";
 import FormRequestStatus from "../../usecases/FormRequestStatus.js";
 import ProcessFormResponse from "../../usecases/ProcessFormResponse.js";
+import HashService from "../services/HashService.js";
 
 export default function GetPublicRouter(repositoryContainer: RepositoryContainer): Router {
     const public_router = express.Router();
@@ -14,7 +15,7 @@ export default function GetPublicRouter(repositoryContainer: RepositoryContainer
     public_router.post("/login", async (req, res) => {
         try {
             const data = req.body;
-            const login = new Login(repositoryContainer.user);
+            const login = new Login(repositoryContainer.user, new HashService());
             const user: User = await login.execute(data.email, data.password);
 
             const JWT_SECRET: string | undefined = process.env.JWT_SECRET;

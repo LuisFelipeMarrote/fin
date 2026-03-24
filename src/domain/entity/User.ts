@@ -24,6 +24,10 @@ export default class User extends BaseEntity {
         return role;
     }
 
+    getPassword() {
+        return this.password;
+    }
+
     isValidRole(role: string): role is User_roles {
         const valid_roles: String[] = ["admin", "customer"];
         return valid_roles.includes(role);

@@ -18,6 +18,7 @@ import AddPetPhoto from "../../usecases/Photo/AddPetPhoto.js";
 import PhotoStorageServiceInterface from "../interface_services/PhotoStorageServiceInterface.js";
 import S3Service from "../services/S3Service.js";
 import RedisService from "../services/RedisService.js";
+import HashService from "../services/HashService.js";
 
 // depois posso fazer um container para os serviços, para isso seria bom fazer uma interface para o redis, por enquanto é isso.
 export default function GetProtectedRouter(
@@ -61,7 +62,7 @@ export default function GetProtectedRouter(
     protected_router.post("/user", async (req, res) => {
         try {
             const data = req.body;
-            const registerUser = new RegisterUser(repositoryContainer.user);
+            const registerUser = new RegisterUser(repositoryContainer.user, new HashService());
             await registerUser.execute(data);
             res.status(201).send("User created sucessfully ");
         } catch (error) {

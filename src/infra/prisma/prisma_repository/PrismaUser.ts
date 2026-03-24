@@ -22,11 +22,10 @@ export default class PrismaUser implements InterfaceUserRepository {
         return result.id;
     }
 
-    async find(email: string, password: string): Promise<User | null> {
+    async find(email: string): Promise<User | null> {
         const raw = await this.prisma.user.findUnique({
             where: {
                 email: email,
-                password: password,
             },
         });
         if (!raw) return null;
