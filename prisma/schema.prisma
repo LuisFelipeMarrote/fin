@@ -19,7 +19,11 @@ model User {
 
 model Owner {
   id              String  @id @default(cuid())
-  person_id       String  @unique
+  personIdContent String
+  personIdIv      String
+  personIdTag     String
+  personIdKeyId   String
+  personIdHash    String @unique
   name            String
   email           String  @unique
   phone           String
@@ -81,7 +85,7 @@ model Photo {
   id            String   @id @default(cuid())
   id_resource   String
   resource_name String
-  name          String
+  name          String   @unique
   date          DateTime
   format        String
   height        Int

@@ -43,7 +43,8 @@ export default class AdoptByForm {
             });
             owner_id = await this.ownerRepository.save(owner);
         } else {
-            // tenho que fazer um update das informações de cadastro, mas por enquanto nao vou fazer nada.
+            // decidir oq fazer caso já existir o usuario, se eu vou deixar as informaçoes presentes ou atualizar
+            // para as informações 
             owner_id = registered_owner.getId()!;
         }
         /// criar a adoção

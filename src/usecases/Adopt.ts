@@ -10,7 +10,7 @@ export default class Adopt {
     ) {}
 
     async execute(params: { owner_id: string; pet_id: string; new_name?: string; date?: Date }): Promise<void> {
-        const registered_adoption = await this.adoptionRepository.findByPetId(params.pet_id);
+        const registered_adoption: Adoption | null = await this.adoptionRepository.findByPetId(params.pet_id);
         if (registered_adoption) throw new Error("The pet already has an owner.");
         const new_adoption = new Adoption({
             pet_id: params.pet_id,

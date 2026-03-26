@@ -1,4 +1,4 @@
 export default interface HashServiceInterface {
-    hash(plainPassword: string): Promise<string>;
-    verify(plainPassword: string, hashedPassword: string): Promise<boolean>;
+    hash(plainText: string): Promise<string>;
+    verify(plainText: string, hashedText: string): Promise<boolean>;
 }

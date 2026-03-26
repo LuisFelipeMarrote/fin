@@ -11,7 +11,6 @@ import Pet from "../../domain/entity/Pet.js";
 import Owner from "../../domain/entity/Owner.js";
 import Adoption from "../../domain/entity/Adoption.js";
 import User from "../../domain/entity/User.js";
-import { randomUUID } from "crypto";
 
 type xslxImport = {
     nome: string;
@@ -26,22 +25,12 @@ type xslxImport = {
 };
 
 export default class TransferXLSXData {
-    private userRepository: InterfaceUserRepository;
-    private petRepository: InterfacePetRepository;
-    private ownerRepository: InterfaceOwnerRepository;
-    private adoptionRepository: InterfaceAdoptionRepository;
-
     constructor(
-        userRepository: InterfaceUserRepository,
-        petRepository: InterfacePetRepository,
-        ownerRepository: InterfaceOwnerRepository,
-        adoptionRepository: InterfaceAdoptionRepository
-    ) {
-        this.userRepository = userRepository;
-        this.petRepository = petRepository;
-        this.ownerRepository = ownerRepository;
-        this.adoptionRepository = adoptionRepository;
-    }
+        private readonly userRepository: InterfaceUserRepository,
+        private readonly petRepository: InterfacePetRepository,
+        private readonly ownerRepository: InterfaceOwnerRepository,
+        private readonly adoptionRepository: InterfaceAdoptionRepository
+    ) {}
     // dps tenho que salvar o nome original, nem que seja em um arquivo, toda vez que eu for fazer uma exportação eu confiro para ver se ja nao foi feita.
     // o problema que isso gera é que novas importações que contem correçoes ou informações adicionais tem que ser feitas direto na ferramenta.
     async execute(user_id: string, buffer: Buffer, mimetype: string, originalName: string) {

@@ -15,6 +15,6 @@ export default class HashService implements HashServiceInterface {
 
     async verify(plainText: string, hashedText: string): Promise<boolean> {
         const isMatch = await bcrypt.compare(plainText, hashedText);
-        return isMatch; 
+        return isMatch;
     }
 }
