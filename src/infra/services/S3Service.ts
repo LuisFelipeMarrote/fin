@@ -1,18 +1,18 @@
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import PhotoStorageServiceInterface from "../interface_services/PhotoStorageServiceInterface.js";
 import Photo from "../../domain/entity/Photo.js";
-import RedisService from "./RedisService.js";
+import CacheServiceInterface from "../interface_services/CacheServiceInterface.js";
 
 export default class S3Service implements PhotoStorageServiceInterface {
     private s3Client: S3Client;
-    private redisService: RedisService;
+    private cacheService: CacheServiceInterface<string>;
     private bucketName: string;
     private region: string;
     private accessKeyId: string;
     private secretAccessKey: string;
 
-    constructor(redisService: RedisService) {
+    constructor(cacheService: CacheServiceInterface<string>) {
         if (
             !process.env.AWS_BUCKET_NAME ||
             !process.env.AWS_BUCKET_REGION ||
@@ -20,7 +20,7 @@ export default class S3Service implements PhotoStorageServiceInterface {
             !process.env.AWS_SECRET_ACCESS_KEY
         )
             throw new Error("Couldn't find information regarding AWS S3");
-        this.redisService = redisService;
+        this.cacheService = cacheService;
         this.bucketName = process.env.AWS_BUCKET_NAME;
         this.region = process.env.AWS_BUCKET_REGION;
         this.accessKeyId = process.env.AWS_ACCESS_KEY;
@@ -49,7 +49,7 @@ export default class S3Service implements PhotoStorageServiceInterface {
     }
 
     async get(name: string): Promise<string> {
-        let url = await this.redisService.get(name);
+        let url = await this.cacheService.get(name);
         if (url) return url;
         url = await getSignedUrl(
             this.s3Client,
@@ -59,8 +59,18 @@ export default class S3Service implements PhotoStorageServiceInterface {
             }),
             { expiresIn: 600 } // seconds
         );
-        await this.redisService.set(name, url);
+        await this.cacheService.set(name, url);
         return url;
+    }
+
+    async delete(name: string): Promise<void> {
+        const deleteParams = {
+            Bucket: this.bucketName,
+            Key: name,
+        };
+
+        // Send the delete to S3
+        await this.s3Client.send(new DeleteObjectCommand(deleteParams));
     }
 
     // Receive a map of [resource_id, photo[]] and return an map of [resource_id, signed_url[]];

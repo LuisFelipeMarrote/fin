@@ -19,6 +19,7 @@ import PhotoStorageServiceInterface from "../interface_services/PhotoStorageServ
 import S3Service from "../services/S3Service.js";
 import RedisService from "../services/RedisService.js";
 import HashService from "../services/HashService.js";
+import DeletePetPhoto from "../../usecases/Photo/DeletePetPhoto.js";
 
 // depois posso fazer um container para os serviços, para isso seria bom fazer uma interface para o redis, por enquanto é isso.
 export default function GetProtectedRouter(
@@ -243,6 +244,19 @@ export default function GetProtectedRouter(
         } catch (error) {
             console.log(error);
             res.status(400).send(`Falha no POST /pets/:id/photo: ${error}`);
+        }
+    });
+
+    protected_router.delete("/photos/:name", async (req, res) => {
+        try {
+            const { name: photo_name } = req.params;
+            if (!req.file) throw new Error("No image uploaded.");
+            const deletePetPhoto = new DeletePetPhoto(photoStorage, repositoryContainer.photo);
+            await deletePetPhoto.execute(photo_name);
+            res.status(204).send();
+        } catch (error) {
+            console.log(error);
+            res.status(400).send(`Falha no DELETE /photo:name: ${error}`);
         }
     });
 

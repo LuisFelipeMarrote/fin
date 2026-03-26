@@ -27,7 +27,7 @@ export class FindPetsToBeCastrated {
         const limit_date: Date = this.getLimitDate(params.date);
         const results: any = await this.petRepository.findUnchecked(params.currentPage, params.pageSize, limit_date);
         const ids = results.data.map((pet: Pet) => pet.getId());
-        const mapPhotos: Map<string, Photo[]> = await this.photoRepository.getAllByIds(ids, "pet");
+        const mapPhotos: Map<string, Photo[]> = await this.photoRepository.getByIds(ids, "pet");
         const mapUrls: Map<string, string[]> = await this.photoStorage.getByMappedPhotos(mapPhotos);
         results.data = results.data.map((pet: Pet) => {
             return {

@@ -1,6 +1,7 @@
 import { RedisClientType } from "redis";
+import CacheServiceInterface from "../interface_services/CacheServiceInterface.js";
 
-export default class RedisService {
+export default class RedisService implements CacheServiceInterface<string> {
     private redisClient: RedisClientType;
 
     constructor(redisClient: RedisClientType) {
@@ -9,7 +10,6 @@ export default class RedisService {
 
     async get(key: string): Promise<string | null> {
         const url = await this.redisClient.get(key);
-        console.log("URL: ", url);
         return url;
     }
 
