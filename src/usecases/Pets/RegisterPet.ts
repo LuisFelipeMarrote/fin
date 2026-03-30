@@ -11,15 +11,16 @@ export default class RegisterPet {
         health_issues?: string;
         birth?: Date;
     }): Promise<any> {
-        const pet: Pet = new Pet({
+        const new_pet: Pet = new Pet({
             name: params.name,
             castrated: params.castrated,
             gender: params.gender,
             health_issues: params.health_issues,
             birth: params.birth,
         });
-        const id = await this.petRepository.save(pet);
+        const id = await this.petRepository.save(new_pet);
         if (!id) throw new Error("Couldn't persist pet.");
-        return;
+        new_pet.setId(id);
+        return new_pet.toObject();
     }
 }

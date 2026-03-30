@@ -3,28 +3,29 @@ import multer from "multer";
 import sharp from "sharp";
 
 import TransferXLSXData from "../services/TransferXLSXData.js";
+import { RepositoryContainer } from "../prisma/RepositoryContainer.js";
+import { ServiceContainerType } from "../services/ServiceContainer.js";
+import { DeniedPermissionError } from "../errors/Errors.js";
 import GetAvailablePets from "../../usecases/Pets/GetAvailablePets.js";
 import RefreshUser from "../../usecases/User/RefreshUser.js";
 import RegisterUser from "../../usecases/User/RegisterUser.js";
 import { GetAllPets } from "../../usecases/Pets/GetAllPets.js";
 import { FindPetsToBeCastrated } from "../../usecases/Pets/FindPetsToBeCastrated.js";
-import Adopt from "../../usecases/Adopt.js";
-import { DeniedPermissionError } from "../errors/Errors.js";
+import Adopt from "../../usecases/Adoption/Adopt.js";
 import UpdatePet from "../../usecases/Pets/UpdatePet.js";
 import DeletePet from "../../usecases/Pets/DeletePet.js";
 import GenerateTokenForAdoptionFormRequest from "../../usecases/GenerateTokenForAdoptionFormRequest.js";
-import { RepositoryContainer } from "../prisma/RepositoryContainer.js";
 import AddPetPhoto from "../../usecases/Photo/AddPetPhoto.js";
-import PhotoStorageServiceInterface from "../interface_services/PhotoStorageServiceInterface.js";
-import S3Service from "../services/S3Service.js";
-import RedisService from "../services/RedisService.js";
-import HashService from "../services/HashService.js";
 import DeletePetPhoto from "../../usecases/Photo/DeletePetPhoto.js";
+import ListReceivedFormResponses from "../../usecases/FormResponse/ListReceivedFormResponses.js";
+import ProcessFormResponse from "../../usecases/FormResponse/ProcessFormResponse.js";
+import RegisterPet from "../../usecases/Pets/RegisterPet.js";
+import GetAdoptionInfo from "../../usecases/Adoption/GetAdoptionInfo.js";
 
 // depois posso fazer um container para os serviços, para isso seria bom fazer uma interface para o redis, por enquanto é isso.
 export default function GetProtectedRouter(
     repositoryContainer: RepositoryContainer,
-    redisService: RedisService
+    serviceContainer: ServiceContainerType
 ): Router {
     const protected_router = express.Router();
     const upload_image = multer({
@@ -36,8 +37,6 @@ export default function GetProtectedRouter(
             fileSize: 15 * 1024 * 1024, // 15MB
         },
     });
-
-    const photoStorage: PhotoStorageServiceInterface = new S3Service(redisService);
 
     protected_router.get("/me", async (req, res) => {
         try {
@@ -63,7 +62,7 @@ export default function GetProtectedRouter(
     protected_router.post("/user", async (req, res) => {
         try {
             const data = req.body;
-            const registerUser = new RegisterUser(repositoryContainer.user, new HashService());
+            const registerUser = new RegisterUser(repositoryContainer.user, serviceContainer.hashService);
             await registerUser.execute(data);
             res.status(201).send("User created sucessfully ");
         } catch (error) {
@@ -90,20 +89,24 @@ export default function GetProtectedRouter(
         }
     });
 
-    protected_router.post("/adopt", async (req, res) => {
+    /**
+     * Body: {
+     * name: string,
+     * castrated: boolean,
+     * gender?: string, //"male" or "female"
+     * health_issues?: string,
+     * birth?: Date,
+     * }
+     */
+    protected_router.post("/pets", async (req, res) => {
         try {
-            const data = req.body;
-            const adopt = new Adopt(repositoryContainer.adoption, repositoryContainer.pet);
-            await adopt.execute({
-                owner_id: data.owner_id,
-                pet_id: data.pet_id,
-                new_name: data.def_name,
-                date: data.date,
-            }); // talvez seja necessário alguma conversão de date.
-            res.status(201).send();
+            const payload = req.body;
+            const registerPet = new RegisterPet(repositoryContainer.pet);
+            const data: any = await registerPet.execute(payload);
+            res.status(200).send(data);
         } catch (error) {
             console.log(error);
-            res.status(400).send(`Falha no POST /adopt: ${error}`);
+            res.status(400).send(`Falha no POST /pets: ${error}`);
         }
     });
 
@@ -112,7 +115,11 @@ export default function GetProtectedRouter(
             const { page: query_page, pageSize: query_page_size } = req.query;
             let page: number = query_page ? Number(query_page) : 1;
             let pageSize: number = query_page_size ? Number(query_page_size) : 15;
-            const getAllPets = new GetAllPets(repositoryContainer.pet, repositoryContainer.photo, photoStorage);
+            const getAllPets = new GetAllPets(
+                repositoryContainer.pet,
+                repositoryContainer.photo,
+                serviceContainer.photoStorageService
+            );
             const data: any = await getAllPets.execute({ currentPage: page, pageSize: pageSize });
             res.status(200).send(data);
         } catch (error) {
@@ -129,7 +136,7 @@ export default function GetProtectedRouter(
             const getAvailablePets = new GetAvailablePets(
                 repositoryContainer.pet,
                 repositoryContainer.photo,
-                photoStorage
+                serviceContainer.photoStorageService
             );
             const data = await getAvailablePets.execute({ currentPage: page, pageSize: pageSize });
             res.status(200).send(data);
@@ -164,7 +171,7 @@ export default function GetProtectedRouter(
             const findPetsToBeCastrated = new FindPetsToBeCastrated(
                 repositoryContainer.pet,
                 repositoryContainer.photo,
-                photoStorage
+                serviceContainer.photoStorageService
             );
             const data: any = await findPetsToBeCastrated.execute({
                 currentPage: page,
@@ -206,6 +213,55 @@ export default function GetProtectedRouter(
         }
     });
 
+    protected_router.post("/pets/:id/photo", upload_image.single("image"), async (req, res) => {
+        try {
+            const pet_id = req.params.id;
+            if (!req.file) throw new Error("No image uploaded.");
+            const addPetPhoto = new AddPetPhoto(serviceContainer.photoStorageService, repositoryContainer.photo);
+            const metadata = await sharp(req.file.buffer).metadata();
+            addPetPhoto.execute(
+                req.file.buffer,
+                req.file.mimetype,
+                pet_id,
+                metadata.autoOrient.width,
+                metadata.autoOrient.height
+            );
+            res.status(200).send();
+        } catch (error) {
+            console.log(error);
+            res.status(400).send(`Falha no POST /pets/:id/photo: ${error}`);
+        }
+    });
+
+    protected_router.post("/pets/:id/adopt", async (req, res) => {
+        try {
+            const data = req.body;
+            const adopt = new Adopt(repositoryContainer.adoption, repositoryContainer.pet);
+            await adopt.execute({
+                owner_id: data.owner_id,
+                pet_id: data.pet_id,
+                new_name: data.def_name,
+                date: data.date,
+            }); // talvez seja necessário alguma conversão de date.
+            res.status(201).send();
+        } catch (error) {
+            console.log(error);
+            res.status(400).send(`Falha no POST /pets/:id/adopt: ${error}`);
+        }
+    });
+
+    protected_router.get("/pets/:id/adoption", async (req, res) => {
+        try {
+            const pet_id = req.params.id;
+            const getAdoptionInfo = new GetAdoptionInfo(repositoryContainer.adoption, repositoryContainer.owner);
+            const data = await getAdoptionInfo.execute(pet_id);
+            res.status(200).send(data);
+        } catch (error) {
+            console.log(error);
+            res.status(400).send(`Falha no GET /pets/:id/adoption: ${error}`);
+        }
+    });
+
     protected_router.post("/adoption-form-request", async (req, res) => {
         try {
             const data = req.body;
@@ -227,23 +283,34 @@ export default function GetProtectedRouter(
         }
     });
 
-    protected_router.post("/pets/:id/photo", upload_image.single("image"), async (req, res) => {
+    protected_router.get("/form-responses/received", async (req, res) => {
         try {
-            const pet_id = req.params.id;
-            if (!req.file) throw new Error("No image uploaded.");
-            const addPetPhoto = new AddPetPhoto(photoStorage, repositoryContainer.photo);
-            const metadata = await sharp(req.file.buffer).metadata();
-            addPetPhoto.execute(
-                req.file.buffer,
-                req.file.mimetype,
-                pet_id,
-                metadata.autoOrient.width,
-                metadata.autoOrient.height
-            );
-            res.status(200).send();
+            const listReceivedFormResponses = new ListReceivedFormResponses(repositoryContainer.form_response);
+            const form_responses = await listReceivedFormResponses.execute();
+            res.status(200).send({ data: form_responses });
         } catch (error) {
             console.log(error);
-            res.status(400).send(`Falha no POST /pets/:id/photo: ${error}`);
+            res.status(400).send(`Falha no GET /form-responses/received: ${error}`);
+        }
+    });
+
+    protected_router.post("/form-responses/:id/accept", async (req, res) => {
+        try {
+            const id = req.params.id;
+
+            const processFormResponse = new ProcessFormResponse(
+                repositoryContainer.form_request,
+                repositoryContainer.form_response,
+                repositoryContainer.adoption,
+                repositoryContainer.pet,
+                repositoryContainer.owner,
+                serviceContainer.encryptionService
+            );
+            await processFormResponse.execute(id);
+            res.status(201).send("The form response was processed sucessfully");
+        } catch (error) {
+            console.log(error);
+            res.status(400).send(`Falha no POST /form-response/${req.params.id}: ${error}`);
         }
     });
 
@@ -251,7 +318,7 @@ export default function GetProtectedRouter(
         try {
             const { name: photo_name } = req.params;
             if (!req.file) throw new Error("No image uploaded.");
-            const deletePetPhoto = new DeletePetPhoto(photoStorage, repositoryContainer.photo);
+            const deletePetPhoto = new DeletePetPhoto(serviceContainer.photoStorageService, repositoryContainer.photo);
             await deletePetPhoto.execute(photo_name);
             res.status(204).send();
         } catch (error) {

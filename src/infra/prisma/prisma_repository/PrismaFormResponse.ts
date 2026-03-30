@@ -28,8 +28,19 @@ export default class PrismaFormResponse implements InterfaceFormResponseReposito
             },
         });
         if (!raw) return null;
-        const formRequest = this.mapper.fromPersistence(raw);
-        return formRequest;
+        const formResponse = this.mapper.fromPersistence(raw);
+        return formResponse;
+    }
+
+    async getByStatus(status: string): Promise<FormResponse[]> {
+        const raws = await this.prisma.formResponse.findMany({
+            where: {
+                status: status,
+            },
+        });
+        if (!raws) return [];
+        const formResponses = raws.map((raw) => this.mapper.fromPersistence(raw));
+        return formResponses;
     }
 
     async update(formResponse: FormResponse): Promise<FormResponse> {

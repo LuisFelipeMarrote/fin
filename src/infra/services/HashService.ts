@@ -1,4 +1,5 @@
-import bcrypt from "bcrypt";
+import { hash, compare } from "bcrypt";
+
 import HashServiceInterface from "../interface_services/HashServiceInterface.js";
 
 export default class HashService implements HashServiceInterface {
@@ -9,12 +10,12 @@ export default class HashService implements HashServiceInterface {
     }
 
     async hash(plainText: string): Promise<string> {
-        const hash = await bcrypt.hash(plainText, this.saltRounds);
-        return hash;
+        const hashed = await hash(plainText, this.saltRounds);
+        return hashed;
     }
 
     async verify(plainText: string, hashedText: string): Promise<boolean> {
-        const isMatch = await bcrypt.compare(plainText, hashedText);
+        const isMatch = await compare(plainText, hashedText);
         return isMatch;
     }
 }

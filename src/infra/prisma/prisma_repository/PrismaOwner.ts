@@ -37,8 +37,25 @@ export default class PrismaOwner implements InterfaceOwnerRepository {
         throw new Error("Method not implemented.");
     }
 
-    findById(id: string): Promise<Owner | null> {
-        throw new Error("Method not implemented.");
+    async findById(id: string): Promise<Owner | null> {
+        const raw = await this.prisma.owner.findUnique({
+            where: {
+                id: id,
+            },
+        });
+        if (!raw) return null;
+        let { personIdContent, personIdIv, personIdTag, personIdKeyId, personIdHash, ...owner_info } = raw;
+        const person_id = this.encryptionService.decrypt({
+            content: personIdContent,
+            iv: personIdIv,
+            tag: personIdTag,
+            key_id: personIdKeyId,
+        });
+        const final = {
+            ...owner_info,
+            person_id,
+        };
+        return this.mapper.fromPersistence(final);
     }
 
     async findByUnique(params: { email: string; person_id: string }): Promise<Owner | null> {
@@ -56,12 +73,11 @@ export default class PrismaOwner implements InterfaceOwnerRepository {
             tag: personIdTag,
             key_id: personIdKeyId,
         });
-        const final_raw = {
+        const final = {
             ...owner_info,
             person_id,
         };
-        console.log("final_raw: ", final_raw);
-        return this.mapper.fromPersistence(final_raw);
+        return this.mapper.fromPersistence(final);
     }
 
     async update(owner: Owner): Promise<Owner> {

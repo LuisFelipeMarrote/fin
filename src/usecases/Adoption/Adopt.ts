@@ -1,7 +1,7 @@
-import InterfaceAdoptionRepository from "../infra/interface_repository/InterfaceAdoptionRepository.js";
-import InterfacePetRepository from "../infra/interface_repository/InterfacePetRepository.js";
-import Adoption from "../domain/entity/Adoption.js";
-import Pet from "../domain/entity/Pet.js";
+import InterfaceAdoptionRepository from "../../infra/interface_repository/InterfaceAdoptionRepository.js";
+import InterfacePetRepository from "../../infra/interface_repository/InterfacePetRepository.js";
+import Adoption from "../../domain/entity/Adoption.js";
+import Pet from "../../domain/entity/Pet.js";
 
 export default class Adopt {
     constructor(

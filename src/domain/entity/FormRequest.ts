@@ -66,6 +66,10 @@ export default class FormRequest extends BaseEntity {
         return this.token;
     }
 
+    getFormType(): string {
+        return this.formType;
+    }
+
     getPurposeInfo(): any {
         return {
             targetId: this.targetId,

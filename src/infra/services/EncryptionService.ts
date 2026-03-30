@@ -1,5 +1,6 @@
+import { randomBytes, createCipheriv, createDecipheriv, createHmac } from "crypto";
+
 import EncryptionServiceInterface, { EncryptionType } from "../interface_services/EncryptionServiceInterface.js";
-import crypto from "crypto";
 
 export default class EncryptionService implements EncryptionServiceInterface {
     private algorithm = "aes-256-gcm" as const; // tem que ser assim pq o chiper so pode usar o getAuthTag se for esse algo.
@@ -12,8 +13,8 @@ export default class EncryptionService implements EncryptionServiceInterface {
     }
 
     encrypt(text: string): EncryptionType {
-        const iv = crypto.randomBytes(12);
-        const cipher = crypto.createCipheriv(this.algorithm, this.key, iv);
+        const iv = randomBytes(12);
+        const cipher = createCipheriv(this.algorithm, this.key, iv);
 
         const encrypted = Buffer.concat([cipher.update(text, "utf8"), cipher.final()]);
 
@@ -30,7 +31,7 @@ export default class EncryptionService implements EncryptionServiceInterface {
     decrypt(encrypted: EncryptionType): string {
         if (this.key_id != encrypted.key_id) throw new Error("Keys aren't a match. Can't decrypt.");
 
-        const decipher = crypto.createDecipheriv(this.algorithm, this.key, Buffer.from(encrypted.iv, "hex"));
+        const decipher = createDecipheriv(this.algorithm, this.key, Buffer.from(encrypted.iv, "hex"));
 
         decipher.setAuthTag(Buffer.from(encrypted.tag, "hex"));
 
@@ -42,6 +43,6 @@ export default class EncryptionService implements EncryptionServiceInterface {
     HMAC(plainText: string): string {
         const hashSecret: string | undefined = process.env.HASH_SECRET;
         if (!hashSecret) throw new Error("Secret isn't defined.");
-        return crypto.createHmac("sha256", hashSecret).update(plainText).digest("hex");
+        return createHmac("sha256", hashSecret).update(plainText).digest("hex");
     }
 }

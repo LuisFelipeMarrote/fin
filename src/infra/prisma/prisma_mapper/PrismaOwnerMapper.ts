@@ -1,4 +1,5 @@
 import Owner from "../../../domain/entity/Owner.js";
+import PhoneNumber from "../../../domain/value_objects/PhoneNumber.js";
 import InterfaceMapperOwner from "../../interface_mapper/InterfaceMapperOwner.js";
 
 export default class PrismaOwnerMapper implements InterfaceMapperOwner {
@@ -8,7 +9,7 @@ export default class PrismaOwnerMapper implements InterfaceMapperOwner {
             name: raw.name,
             email: raw.email,
             person_id: raw.person_id,
-            phone_number: raw.phone,
+            phone_number: PhoneNumber.parse(raw.phone),
             address: raw.address,
             additional_info: raw.additional_info,
         });

@@ -1,8 +1,7 @@
 import InterfaceAdoptionRepository from "../infra/interface_repository/InterfaceAdoptionRepository.js";
 import InterfacePetRepository from "../infra/interface_repository/InterfacePetRepository.js";
 import InterfaceOwnerRepository from "../infra/interface_repository/InterfaceOwnerRepository.js";
-import Adoption from "../domain/entity/Adoption.js";
-import Pet from "../domain/entity/Pet.js";
+import Adopt from "./Adoption/Adopt.js";
 import Owner from "../domain/entity/Owner.js";
 import PhoneNumber from "../domain/value_objects/PhoneNumber.js";
 
@@ -23,10 +22,6 @@ export default class AdoptByForm {
         new_name?: string;
         date?: Date;
     }): Promise<void> {
-        /// check if the pet is already adopted
-        const registered_adoption = await this.adoptionRepository.findByPetId(params.pet_id);
-        if (registered_adoption) throw new Error("The pet already has an owner.");
-        /// create or update owner
         const registered_owner: Owner | null = await this.ownerRepository.findByUnique({
             email: params.email,
             person_id: params.person_id,
@@ -44,20 +39,15 @@ export default class AdoptByForm {
             owner_id = await this.ownerRepository.save(owner);
         } else {
             // decidir oq fazer caso já existir o usuario, se eu vou deixar as informaçoes presentes ou atualizar
-            // para as informações 
+            // para as informações
             owner_id = registered_owner.getId()!;
         }
-        /// criar a adoção
-        const new_adoption = new Adoption({
-            pet_id: params.pet_id,
+        const adopt = new Adopt(this.adoptionRepository, this.petRepository);
+        await adopt.execute({
             owner_id: owner_id,
-            date: params.date ?? new Date(),
+            pet_id: params.pet_id,
+            new_name: params.new_name,
+            date: params.date,
         });
-        await this.adoptionRepository.save(new_adoption);
-        // if there is a definitve name, then update it.
-        if (!params.new_name) return;
-        const adopted_pet: Pet | null = await this.petRepository.findById(params.pet_id);
-        if (!adopted_pet) throw new Error("Pet isn't persisted.");
-        await this.petRepository.update(adopted_pet);
     }
 }
