@@ -10,6 +10,6 @@ export default class FormRequestStatus {
         if (formRequest.justExpired()) {
             await this.formRequestRepository.update(formRequest);
         }
-        return { form_status: formRequest.getStatus() };
+        return formRequest.getStatusAndContext();
     }
 }

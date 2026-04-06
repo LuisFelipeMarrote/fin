@@ -5,19 +5,11 @@ import InterfacePhotoRepository from "../../infra/interface_repository/Interface
 import PhotoStorageServiceInterface from "../../infra/interface_services/PhotoStorageServiceInterface.js";
 
 export class FindPetsToBeCastrated {
-    private petRepository: InterfacePetRepository;
-    private photoRepository: InterfacePhotoRepository;
-    private photoStorage: PhotoStorageServiceInterface;
-
     constructor(
-        petRepository: InterfacePetRepository,
-        photoRepository: InterfacePhotoRepository,
-        photoStorage: PhotoStorageServiceInterface
-    ) {
-        this.petRepository = petRepository;
-        this.photoRepository = photoRepository;
-        this.photoStorage = photoStorage;
-    }
+        private readonly petRepository: InterfacePetRepository,
+        private readonly photoRepository: InterfacePhotoRepository,
+        private readonly photoStorage: PhotoStorageServiceInterface
+    ) {}
 
     // Find all pets that are adopted, but not castrated nor checked and return a list of them.
     // There will be cases where pet isn't castrated, but it was already checked/warned. Also a date limit
@@ -27,7 +19,7 @@ export class FindPetsToBeCastrated {
         const limit_date: Date = this.getLimitDate(params.date);
         const results: any = await this.petRepository.findUnchecked(params.currentPage, params.pageSize, limit_date);
         const ids = results.data.map((pet: Pet) => pet.getId());
-        const mapPhotos: Map<string, Photo[]> = await this.photoRepository.getByIds(ids, "pet");
+        const mapPhotos: Map<string, Photo[]> = await this.photoRepository.getByIdsResources(ids, "pet");
         const mapUrls: Map<string, string[]> = await this.photoStorage.getByMappedPhotos(mapPhotos);
         results.data = results.data.map((pet: Pet) => {
             return {

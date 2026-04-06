@@ -1,15 +1,15 @@
 import express, { Router } from "express";
 import jwt from "jsonwebtoken";
 
-import { RepositoryContainer } from "../prisma/RepositoryContainer.js";
+import { RepositoryContainerType } from "../container/RepositoryContainerType.js";
+import { ServiceContainerType } from "../container/ServiceContainerType.js";
 import Login from "../../usecases/User/Login.js";
 import User from "../../domain/entity/User.js";
 import SaveFormResponse from "../../usecases/FormResponse/SaveFormResponse.js";
 import FormRequestStatus from "../../usecases/FormRequestStatus.js";
-import { ServiceContainerType } from "../services/ServiceContainer.js";
 
 export default function GetPublicRouter(
-    repositoryContainer: RepositoryContainer,
+    repositoryContainer: RepositoryContainerType,
     serviceContainer: ServiceContainerType
 ): Router {
     const public_router = express.Router();
@@ -39,12 +39,12 @@ export default function GetPublicRouter(
 
     public_router.get("/form-requests/:token", async (req, res) => {
         try {
-            const formRequestStatus = new FormRequestStatus(repositoryContainer.form_request);
+            const formRequestStatus = new FormRequestStatus(repositoryContainer.form_request, serviceContainer.photoService);
             const status = await formRequestStatus.execute(req.params.token);
             res.status(200).send(status);
         } catch (error) {
             console.log(error);
-            res.status(400).send(`Falha no GET /form-request: ${error}`);
+            res.status(400).send(`Falha no GET /form-requests/:token: ${error}`);
         }
     });
 
@@ -58,7 +58,6 @@ export default function GetPublicRouter(
                 serviceContainer.encryptionService
             );
 
-            // payload pode ser traduzido aqui
             const id: string = await saveFormResponse.execute({
                 token: token,
                 payload: data.payload,

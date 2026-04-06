@@ -63,16 +63,6 @@ export default class S3Service implements PhotoStorageServiceInterface {
         return url;
     }
 
-    async delete(name: string): Promise<void> {
-        const deleteParams = {
-            Bucket: this.bucketName,
-            Key: name,
-        };
-
-        // Send the delete to S3
-        await this.s3Client.send(new DeleteObjectCommand(deleteParams));
-    }
-
     // Receive a map of [resource_id, photo[]] and return an map of [resource_id, signed_url[]];
     async getByMappedPhotos(mapPhotos: Map<string, Photo[]>): Promise<Map<string, string[]>> {
         const result = new Map<string, string[]>();
@@ -85,5 +75,20 @@ export default class S3Service implements PhotoStorageServiceInterface {
         );
 
         return result;
+    }
+
+    async getByPhotos(photos: Photo[]): Promise<string[]> {
+        const urls = await Promise.all(photos.map((photo) => this.get(photo.getName())));
+        return urls;
+    }
+
+    async delete(name: string): Promise<void> {
+        const deleteParams = {
+            Bucket: this.bucketName,
+            Key: name,
+        };
+
+        // Send the delete to S3
+        await this.s3Client.send(new DeleteObjectCommand(deleteParams));
     }
 }

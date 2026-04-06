@@ -5,4 +5,5 @@ export default interface PhotoStorageServiceInterface {
     get(name: string): Promise<string>;
     delete(name: string): Promise<void>;
     getByMappedPhotos(mapPhotos: Map<string, Photo[]>): Promise<Map<string, string[]>>;
+    getByPhotos(photos: Photo[]): Promise<string[]>;
 }

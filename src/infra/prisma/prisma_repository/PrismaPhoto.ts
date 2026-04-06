@@ -32,7 +32,7 @@ export default class PrismaPhoto implements InterfacePhotoRepository {
         return photo;
     }
 
-    async getByIds(ids_resources: string[], resource: string): Promise<Map<string, Photo[]>> {
+    async getByIdsResources(ids_resources: string[], resource: string): Promise<Map<string, Photo[]>> {
         const raws = await this.prisma.photo.findMany({
             where: {
                 resource_name: resource,
@@ -54,7 +54,21 @@ export default class PrismaPhoto implements InterfacePhotoRepository {
 
         return mapPhotos;
     }
-    
+
+    async getByIdResource(id_resource: string, resource: string): Promise<Photo[]> {
+        const raws = await this.prisma.photo.findMany({
+            where: {
+                resource_name: resource,
+                id_resource: id_resource,
+            },
+        });
+
+        if (!raws) return [];
+
+        const photos = raws.map((raw) => this.mapper.fromPersistence(raw));
+        return photos;
+    }
+
     async getByName(name: string): Promise<Photo | null> {
         const raw = await this.prisma.photo.findUnique({
             where: {

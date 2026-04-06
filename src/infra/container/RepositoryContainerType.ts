@@ -6,12 +6,12 @@ import InterfacePetRepository from "../interface_repository/InterfacePetReposito
 import InterfacePhotoRepository from "../interface_repository/InterfacePhotoRepository.js";
 import InterfaceUserRepository from "../interface_repository/InterfaceUserRepository.js";
 
-export type RepositoryContainer = {
-    adoption: InterfaceAdoptionRepository,
-    owner: InterfaceOwnerRepository,
-    pet: InterfacePetRepository,
-    user: InterfaceUserRepository,
-    form_request: InterfaceFormRequestRepository,
-    form_response: InterfaceFormResponseRepository,
-    photo: InterfacePhotoRepository,
-}
+export type RepositoryContainerType = {
+    adoption: InterfaceAdoptionRepository;
+    owner: InterfaceOwnerRepository;
+    pet: InterfacePetRepository;
+    user: InterfaceUserRepository;
+    form_request: InterfaceFormRequestRepository;
+    form_response: InterfaceFormResponseRepository;
+    photo: InterfacePhotoRepository;
+};

@@ -48,8 +48,13 @@ export default class FormRequest extends BaseEntity {
         this.status = "CONSUMED";
     }
 
-    getStatus(): string {
-        return this.status.toString();
+    getStatusAndContext(): any {
+        let context = {};
+        if (this.isActive()) context = this.context;
+        return {
+            status: this.status.toString(),
+            context: context,
+        };
     }
 
     isActive(): boolean {
@@ -70,7 +75,11 @@ export default class FormRequest extends BaseEntity {
         return this.formType;
     }
 
-    getPurposeInfo(): any {
+    getPurposeInfo(): {
+        targetId: string;
+        targetType: string;
+        formType: string;
+    } {
         return {
             targetId: this.targetId,
             targetType: this.targetType,

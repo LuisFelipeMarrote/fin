@@ -1,7 +1,8 @@
 import { createClient, RedisClientType } from "redis";
 
 export default class RedisClient {
-    redisClient: RedisClientType;
+    private redisClient: RedisClientType;
+    private isConnected: boolean = false;
 
     constructor() {
         if (
@@ -33,15 +34,33 @@ export default class RedisClient {
         this.redisClient.on("error", (err) => console.error("Erro no Cliente Redis", err));
     }
 
-    async connect(): Promise<void> {
-        await this.redisClient.connect();
+    async connect(retries = 10): Promise<void> {
+        if (this.isConnected == true) {
+            console.log("Already connected");
+            return;
+        }
+        for (let i = 0; i < retries; i++) {
+            try {
+                await this.redisClient.connect();
+                console.log("✅ Redis connected");
+                this.isConnected = true;
+                return;
+            } catch (err) {
+                console.log(`⏳ Waiting for redis... (${i + 1}/${retries})`);
+                await new Promise((res) => setTimeout(res, 2000));
+            }
+        }
+
+        throw new Error("❌ Redis not reachable after retries");
     }
 
     get(): RedisClientType {
+        if (this.isConnected == false) throw new Error("First connect the redis client.");
         return this.redisClient;
     }
 
     async disconnect(): Promise<void> {
+        this.isConnected = false;
         await this.redisClient.quit();
     }
 }

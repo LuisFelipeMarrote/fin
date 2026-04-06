@@ -4,10 +4,11 @@ import cors from "cors";
 import jwt from "jsonwebtoken";
 import cookieParser from "cookie-parser";
 
-import PrismaContainer from "./infra/prisma/PrismaContainer.js";
-import ServiceContainer from "./infra/services/ServiceContainer.js";
 import GetPublicRouter from "./infra/routers/public_router.js";
 import GetProtectedRouter from "./infra/routers/protected_router.js";
+import ContainerFactory from "./infra/container/ContainerFactory.js";
+import PrismaDevClient from "./lib/PrismaDevClient.js";
+import RedisClient from "./lib/RedisClient.js";
 
 declare global {
     namespace Express {
@@ -45,16 +46,14 @@ export async function CreateWebServer(): Promise<Application> {
         }
     }
 
-    const prismaContainer = new PrismaContainer();
-    const serviceContainer = new ServiceContainer();
+    const containerFactory = new ContainerFactory(new PrismaDevClient(), new RedisClient());
+    await containerFactory.init();
 
-    await Promise.all([serviceContainer.start(), prismaContainer.start()]);
+    const repositoryContainer = containerFactory.getRepositoryContainer();
+    const serviceContainer = containerFactory.getServiceContainer();
 
-    const repositoryContainer = prismaContainer.get();
-    const serviceContainerType = serviceContainer.get();
-
-    app.use("/api", GetPublicRouter(repositoryContainer, serviceContainerType));
-    app.use("/api", authenticateToken, GetProtectedRouter(repositoryContainer, serviceContainerType));
+    app.use("/api", GetPublicRouter(repositoryContainer, serviceContainer));
+    app.use("/api", authenticateToken, GetProtectedRouter(repositoryContainer, serviceContainer));
 
     return app;
 }

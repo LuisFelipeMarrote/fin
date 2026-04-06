@@ -3,8 +3,8 @@ import multer from "multer";
 import sharp from "sharp";
 
 import TransferXLSXData from "../services/TransferXLSXData.js";
-import { RepositoryContainer } from "../prisma/RepositoryContainer.js";
-import { ServiceContainerType } from "../services/ServiceContainer.js";
+import { RepositoryContainerType } from "../container/RepositoryContainerType.js";
+import { ServiceContainerType } from "../container/ServiceContainerType.js";
 import { DeniedPermissionError } from "../errors/Errors.js";
 import GetAvailablePets from "../../usecases/Pets/GetAvailablePets.js";
 import RefreshUser from "../../usecases/User/RefreshUser.js";
@@ -21,10 +21,11 @@ import ListReceivedFormResponses from "../../usecases/FormResponse/ListReceivedF
 import ProcessFormResponse from "../../usecases/FormResponse/ProcessFormResponse.js";
 import RegisterPet from "../../usecases/Pets/RegisterPet.js";
 import GetAdoptionInfo from "../../usecases/Adoption/GetAdoptionInfo.js";
+import GetReceivedAdoptionFormResponses from "../../usecases/FormResponse/GetReceivedAdoptionFormResponses.js";
 
 // depois posso fazer um container para os serviços, para isso seria bom fazer uma interface para o redis, por enquanto é isso.
 export default function GetProtectedRouter(
-    repositoryContainer: RepositoryContainer,
+    repositoryContainer: RepositoryContainerType,
     serviceContainer: ServiceContainerType
 ): Router {
     const protected_router = express.Router();
@@ -283,10 +284,24 @@ export default function GetProtectedRouter(
         }
     });
 
+    // protected_router.get("/form-responses/received", async (req, res) => {
+    //     try {
+    //         const listReceivedFormResponses = new ListReceivedFormResponses(repositoryContainer.form_response);
+    //         const form_responses = await listReceivedFormResponses.execute();
+    //         res.status(200).send({ data: form_responses });
+    //     } catch (error) {
+    //         console.log(error);
+    //         res.status(400).send(`Falha no GET /form-responses/received: ${error}`);
+    //     }
+    // });
+
     protected_router.get("/form-responses/received", async (req, res) => {
         try {
-            const listReceivedFormResponses = new ListReceivedFormResponses(repositoryContainer.form_response);
-            const form_responses = await listReceivedFormResponses.execute();
+            const getReceivedAdoptionFormResponses = new GetReceivedAdoptionFormResponses(
+                serviceContainer.queryService,
+                serviceContainer.photoService
+            );
+            const form_responses = await getReceivedAdoptionFormResponses.execute();
             res.status(200).send({ data: form_responses });
         } catch (error) {
             console.log(error);
