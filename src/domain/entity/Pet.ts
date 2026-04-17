@@ -1,21 +1,12 @@
 import BaseEntity from "./BaseEntity.js";
 import { Vaccine } from "../value_objects/Vaccine.js";
 
-type Gender = "male" | "female";
-
-export type PetCreationDTO = {
-    name: string;
-    castrated?: boolean;
-    gender?: string;
-    health_issues?: string;
-    birth?: Date;
-    vaccines?: Vaccine[];
-};
+type Gender = "male" | "female" | "unknown";
 
 export default class Pet extends BaseEntity {
     private name: string;
     private castrated: boolean = false;
-    private gender?: Gender;
+    private gender: Gender = "unknown";
     private health_issues?: string;
     private birth?: Date;
     private vaccines?: Vaccine[]; // vaccines
@@ -72,7 +63,7 @@ export default class Pet extends BaseEntity {
     }
 
     public genderValidation(input: string): Gender {
-        const allowedGender = ["male", "female"];
+        const allowedGender = ["male", "female", "unknown"];
         if (!allowedGender.includes(input)) throw new Error("Invalid gender assignment");
         return input as Gender;
     }
@@ -85,7 +76,7 @@ export default class Pet extends BaseEntity {
         return {
             id: this.getId(),
             name: this.name,
-            gender: this.gender?.toString(),
+            gender: this.gender.toString(),
             health_issues: this.health_issues,
             castrated: this.castrated,
             birth: this.birth,

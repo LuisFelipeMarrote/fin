@@ -1,14 +1,11 @@
-import FormResponseQueryService from "../../infra/services/FormResponseQueryService.js";
+import QueryService from "../../infra/services/QueryService.js";
 import PhotoService from "../../infra/services/PhotoService.js";
 
 export default class GetReceivedAdoptionFormResponses {
-    constructor(
-        private readonly formResponseQueryService: FormResponseQueryService,
-        private readonly photoService: PhotoService
-    ) {}
+    constructor(private readonly queryService: QueryService, private readonly photoService: PhotoService) {}
 
     async execute() {
-        const raws: any[] = await this.formResponseQueryService.getAdoptionsFormsByStatus("RECEIVED");
+        const raws: any[] = await this.queryService.getAdoptionsFormsByStatus("RECEIVED");
         const pet_ids: string[] = raws.map((raw) => raw.formRequest.targetId);
         const mappedUrls = await this.photoService.getMappedIdsUrls(pet_ids, "pet");
         const data = raws.map((raw) => {

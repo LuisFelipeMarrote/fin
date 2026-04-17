@@ -2,18 +2,25 @@ import Photo from "../../domain/entity/Photo.js";
 import InterfacePhotoRepository from "../../infra/interface_repository/InterfacePhotoRepository.js";
 import PhotoStorageServiceInterface from "../../infra/interface_services/PhotoStorageServiceInterface.js";
 
-export default class AddPetPhoto {
+export default class AddPhoto {
     constructor(
         readonly photoStorageService: PhotoStorageServiceInterface,
         readonly photoRepository: InterfacePhotoRepository
     ) {}
 
-    async execute(buffer: Buffer, format: string, pet_id: string, width: number, height: number) {
+    async execute(
+        resource: string,
+        resource_id: string,
+        buffer: Buffer,
+        format: string,
+        width: number,
+        height: number
+    ) {
         const name = crypto.randomUUID();
 
         const photo = new Photo({
-            id_resource: pet_id,
-            resource_name: "pet",
+            id_resource: resource_id,
+            resource_name: resource,
             name: name,
             format: format,
             width: width,

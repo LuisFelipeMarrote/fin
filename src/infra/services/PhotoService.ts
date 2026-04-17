@@ -8,15 +8,17 @@ export default class PhotoService {
         private readonly photoStorage: PhotoStorageServiceInterface
     ) {}
 
-    async getMappedIdsUrls(ids: string[], type: string): Promise<Map<string, string[]>> {
+    async getMappedIdsUrls(ids: string[], type: string): Promise<Map<string, { id: string; url: string }[]>> {
         const mapPhotos: Map<string, Photo[]> = await this.photoRepository.getByIdsResources(ids, type);
-        const mapUrls: Map<string, string[]> = await this.photoStorage.getByMappedPhotos(mapPhotos);
+        const mapUrls: Map<string, { id: string; url: string }[]> = await this.photoStorage.getByMappedPhotos(
+            mapPhotos
+        );
         return mapUrls;
     }
 
-    async getUrls(id: string, type: string): Promise<string[]> {
+    async getUrls(id: string, type: string): Promise<{ id: string; url: string }[]> {
         const photos: Photo[] = await this.photoRepository.getByIdResource(id, type);
-        const urls: string[] = await this.photoStorage.getByPhotos(photos);
+        const urls: { id: string; url: string }[] = await this.photoStorage.getByPhotos(photos);
         return urls;
     }
 }

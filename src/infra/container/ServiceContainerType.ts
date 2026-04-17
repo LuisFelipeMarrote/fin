@@ -2,7 +2,7 @@ import CacheServiceInterface from "../interface_services/CacheServiceInterface.j
 import EncryptionServiceInterface from "../interface_services/EncryptionServiceInterface.js";
 import HashServiceInterface from "../interface_services/HashServiceInterface.js";
 import PhotoStorageServiceInterface from "../interface_services/PhotoStorageServiceInterface.js";
-import FormResponseQueryService from "../services/FormResponseQueryService.js";
+import QueryService from "../services/QueryService.js";
 import PhotoService from "../services/PhotoService.js";
 
 export type ServiceContainerType = {
@@ -10,6 +10,6 @@ export type ServiceContainerType = {
     cacheService: CacheServiceInterface<string>;
     encryptionService: EncryptionServiceInterface;
     hashService: HashServiceInterface;
-    queryService: FormResponseQueryService;
+    queryService: QueryService;
     photoService: PhotoService;
 };

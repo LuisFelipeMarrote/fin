@@ -15,11 +15,11 @@ import PrismaUser from "../prisma/prisma_repository/PrismaUser.js";
 import { ServiceContainerType } from "./ServiceContainerType.js";
 
 import EncryptionService from "../services/EncryptionService.js";
-import FormResponseQueryService from "../services/FormResponseQueryService.js";
 import HashService from "../services/HashService.js";
 import RedisService from "../services/RedisService.js";
 import S3Service from "../services/S3Service.js";
 import PhotoService from "../services/PhotoService.js";
+import QueryService from "../services/QueryService.js";
 
 // vou fazer uma factory para criar os containers de repositorio e serviço.
 export default class ContainerFactory {
@@ -62,7 +62,7 @@ export default class ContainerFactory {
             photoStorageService: new S3Service(redisService),
             encryptionService: new EncryptionService(encryptionKey, encryptionKeyId),
             hashService: new HashService(),
-            queryService: new FormResponseQueryService(this.prisma),
+            queryService: new QueryService(this.prisma),
             photoService: new PhotoService(new PrismaPhoto(this.prisma), new S3Service(redisService)),
         };
     }

@@ -1,6 +1,6 @@
 import BaseEntity from "./BaseEntity.js";
 
-type FormResponseStatus = "RECEIVED" | "PROCESSED" | "FAILED";
+type FormResponseStatus = "RECEIVED" | "PROCESSED" | "REJECTED" | "FAILED";
 
 export default class FormResponse extends BaseEntity {
     private formRequestId: string;
@@ -44,7 +44,7 @@ export default class FormResponse extends BaseEntity {
     }
 
     failed(error: any): void {
-        if (this.status !== "RECEIVED") throw new Error("The form request is processed or failed");
+        if (this.status !== "RECEIVED") throw new Error("The form request is processed or failed"); // tem que ver isso, ta esquisito
         this.status = "FAILED";
         this.errorMessage = error;
     }
@@ -52,6 +52,11 @@ export default class FormResponse extends BaseEntity {
     processed(): void {
         if (this.status !== "RECEIVED") throw new Error("The form request is processed or failed");
         this.status = "PROCESSED";
+    }
+
+    rejected(): void {
+        if (this.status !== "RECEIVED") throw new Error("The form request wasn't received");
+        this.status = "REJECTED";
     }
 
     getPayload() {
@@ -63,7 +68,7 @@ export default class FormResponse extends BaseEntity {
     }
 
     private formResponseStatusValidation(input: string): FormResponseStatus {
-        const allowedTypes = ["RECEIVED", "PROCESSED", "FAILED"];
+        const allowedTypes = ["RECEIVED", "PROCESSED", "FAILED", "REJECTED"];
         if (!allowedTypes.includes(input)) throw new Error("Invalid form response status type assignment");
         return input as FormResponseStatus;
     }

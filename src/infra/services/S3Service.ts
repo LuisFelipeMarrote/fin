@@ -64,22 +64,36 @@ export default class S3Service implements PhotoStorageServiceInterface {
     }
 
     // Receive a map of [resource_id, photo[]] and return an map of [resource_id, signed_url[]];
-    async getByMappedPhotos(mapPhotos: Map<string, Photo[]>): Promise<Map<string, string[]>> {
-        const result = new Map<string, string[]>();
+    async getByMappedPhotos(mapPhotos: Map<string, Photo[]>): Promise<Map<string, { id: string; url: string }[]>> {
+        const result = new Map<string, { id: string; url: string }[]>();
 
         await Promise.all(
-            Array.from(mapPhotos.entries()).map(async ([key, inputs]) => {
-                const urls = await Promise.all(inputs.map((input) => this.get(input.getName())));
-                result.set(key, urls);
+            Array.from(mapPhotos.entries()).map(async ([key, photos]) => {
+                const idUrls = await Promise.all(
+                    photos.map(async (photo) => {
+                        return {
+                            url: await this.get(photo.getName()),
+                            id: photo.getId()!,
+                        };
+                    })
+                );
+                result.set(key, idUrls);
             })
         );
 
         return result;
     }
 
-    async getByPhotos(photos: Photo[]): Promise<string[]> {
-        const urls = await Promise.all(photos.map((photo) => this.get(photo.getName())));
-        return urls;
+    async getByPhotos(photos: Photo[]): Promise<{ id: string; url: string }[]> {
+        const idUrls = await Promise.all(
+            photos.map(async (photo) => {
+                return {
+                    url: await this.get(photo.getName()),
+                    id: photo.getId()!,
+                };
+            })
+        );
+        return idUrls;
     }
 
     async delete(name: string): Promise<void> {

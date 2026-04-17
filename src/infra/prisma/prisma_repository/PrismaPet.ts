@@ -1,4 +1,4 @@
-import { PrismaClient, Prisma } from "../../../generated/prisma/client.js";
+import { PrismaClient } from "../../../generated/prisma/client.js";
 import InterfacePetRepository from "../../interface_repository/InterfacePetRepository.js";
 import InterfacePetMapper from "../../interface_mapper/InterfacePetMapper.js";
 import PrismaPetMapper from "../prisma_mapper/PrismaPetMapper.js";
@@ -94,7 +94,7 @@ export default class PrismaPet implements InterfacePetRepository {
             OR: [
                 { birth: null },
                 {
-                    birth: { not: null },
+                    birth: { not: null }, // why?
                     OR: [
                         this.getFemaleOrUnknownGenderCondition(fiveMonthsAgo),
                         this.getMaleGenderCondition(sixMonthsAgo),

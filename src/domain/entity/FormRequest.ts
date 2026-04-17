@@ -48,7 +48,7 @@ export default class FormRequest extends BaseEntity {
         this.status = "CONSUMED";
     }
 
-    getStatusAndContext(): any {
+    getStatusAndContext(): { status: string; context: any } {
         let context = {};
         if (this.isActive()) context = this.context;
         return {

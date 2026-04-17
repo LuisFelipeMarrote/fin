@@ -8,10 +8,9 @@ export default class DeletePetPhoto {
         readonly photoRepository: InterfacePhotoRepository
     ) {}
 
-    async execute(photo_name: string) {
-        const photo: Photo | null = await this.photoRepository.getByName(photo_name)
-        if(!photo) throw new Error("Couldn't find photo.");
-        const photo_id: string = photo.getId()!;
-        await Promise.all([this.photoStorageService.delete(photo_name), this.photoRepository.delete(photo_id)]); 
+    async execute(id: string) {
+        const photo: Photo | null = await this.photoRepository.findById(id);
+        if (!photo) throw new Error("Couldn't find photo.");
+        await Promise.all([this.photoStorageService.delete(photo.getName()), this.photoRepository.delete(id)]);
     }
 }
