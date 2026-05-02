@@ -15,7 +15,8 @@ export default class PrismaDevClient {
             password: process.env.DATABASE_PASSWORD,
             database: process.env.DATABASE_NAME,
             port: Number(process.env.DATABASE_PORT),
-            connectionLimit: 2, // Optional: configure connection pool size
+            connectionLimit: 3, // Optional: configure connection pool size
+            allowPublicKeyRetrieval: true,
         });
 
         const prismaClientSingleton = () => {

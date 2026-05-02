@@ -28,7 +28,7 @@ export default function GetPublicRouter(
             res.cookie("token", token, {
                 httpOnly: true,
                 secure: true,
-                sameSite: "none",
+                sameSite: "lax",
                 maxAge: 3600000, // 1 hour
             });
             res.status(200).send(user_data);
@@ -39,7 +39,10 @@ export default function GetPublicRouter(
 
     public_router.get("/form-requests/:token", async (req, res) => {
         try {
-            const formRequestStatus = new FormRequestStatus(repositoryContainer.form_request, serviceContainer.photoService);
+            const formRequestStatus = new FormRequestStatus(
+                repositoryContainer.form_request,
+                serviceContainer.photoService
+            );
             const status = await formRequestStatus.execute(req.params.token);
             res.status(200).send(status);
         } catch (error) {

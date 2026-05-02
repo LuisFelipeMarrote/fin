@@ -339,7 +339,7 @@ export default function GetProtectedRouter(
             const buffer = await sharp(req.file.buffer).resize({ width: 1024 }).toBuffer();
             const metadata = await sharp(buffer).metadata();
 
-            addPhoto.execute(
+            const result = await addPhoto.execute(
                 data.resource || "pet",
                 data.resource_id,
                 buffer,
@@ -347,7 +347,7 @@ export default function GetProtectedRouter(
                 metadata.autoOrient.width,
                 metadata.autoOrient.height
             );
-            res.status(201).send();
+            res.status(200).send(result);
         } catch (error) {
             console.log(error);
             res.status(400).send(`Falha no POST /pets/:id/photo: ${error}`);

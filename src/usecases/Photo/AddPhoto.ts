@@ -27,7 +27,15 @@ export default class AddPhoto {
             height: height,
         });
 
-        await Promise.all([this.photoStorageService.save(buffer, name, format), this.photoRepository.save(photo)]); // works for now, but i think this leads up to some erros
+        const results = await Promise.all([
+            this.photoStorageService.save(buffer, name, format),
+            this.photoRepository.save(photo),
+        ]); // works for now, but i think this leads up to some erros
         // if it can't upload to aws. not sure. i will test it and find out.
+        const url = await this.photoStorageService.get(name);
+        return {
+            id: results[1],
+            url: url,
+        };
     }
 }
