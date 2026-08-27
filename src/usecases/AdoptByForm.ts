@@ -26,7 +26,6 @@ export default class AdoptByForm {
             email: params.email,
             person_id: params.person_id,
         });
-        // isso ta bem esquisito
         let owner_id: string;
         if (!registered_owner) {
             const owner = new Owner({

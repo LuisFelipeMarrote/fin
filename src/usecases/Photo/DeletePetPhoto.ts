@@ -10,7 +10,7 @@ export default class DeletePetPhoto {
 
     async execute(id: string) {
         const photo: Photo | null = await this.photoRepository.findById(id);
-        if (!photo) throw new Error("Couldn't find photo.");
+        if (!photo) throw new Error("Couldn't find the photo by id.");
         await Promise.all([this.photoStorageService.delete(photo.getName()), this.photoRepository.delete(id)]);
     }
 }

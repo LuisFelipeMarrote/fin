@@ -1,0 +1,39 @@
+# --- Dependencies & Build Artifacts ---
+node_modules/
+bower_components/
+npm-debug.log*
+yarn-error.log*
+.pnpm-store/
+build/
+target/
+bin/
+obj/
+mysql-data/
+prisma/migrations/
+
+# --- Secrets and Local Environment ---
+.env
+.env*.local
+*.pem
+*.key
+id_rsa
+
+# --- Version Control & IDEs ---
+.git
+.gitignore
+.gitattributes
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+.prettierrc
+
+# --- OS Garbage Files ---
+.DS_Store
+Thumbs.db
+
+# --- Other Garbage Files ---
+Luis_gatos_2025.xlsx
+teste.js
+todo.txt

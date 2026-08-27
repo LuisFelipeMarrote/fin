@@ -18,6 +18,8 @@ export default class RegisterPet {
             health_issues: params.health_issues,
             birth: params.birth,
         });
+        console.log("new_pet: ", new_pet);
+        console.log("new_pet: ", new Date(params.birth!).toISOString());
         const id = await this.petRepository.save(new_pet);
         if (!id) throw new Error("Couldn't persist pet.");
         new_pet.setId(id);

@@ -25,7 +25,7 @@ export default class Pet extends BaseEntity {
         this.castrated = input.castrated;
         if (input.gender) this.gender = this.genderValidation(input.gender);
         this.health_issues = input.health_issues;
-        this.birth = input.birth;
+        this.birth = input.birth ? new Date(input.birth) : input.birth;
         this.vaccines = input.vaccines;
     }
 
@@ -34,9 +34,10 @@ export default class Pet extends BaseEntity {
         return this.birth < date;
     }
 
-    // daqui a 1 semana eu quero saber quais vao fazer 5/6 meses de vida
-    // e retornar true caso eles não estejam castrados.
-    // pois significa que devem ser
+    // daqui a 1 semana eu quero saber: se o pet terá pelo menos idade de 5/6 meses  
+    // e se não está castrado.
+    // caso ambas afirmações sejam verdadeira,
+    // então significa que o pet deve ser castrado
     needsToBeCastrated(now: Date): boolean {
         if (this.castrated) return false;
         const treshold: Date = new Date(now.setDate(now.getDate() + 7));

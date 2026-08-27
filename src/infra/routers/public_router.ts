@@ -22,8 +22,8 @@ export default function GetPublicRouter(
 
             const JWT_SECRET: string | undefined = process.env.JWT_SECRET;
             if (!JWT_SECRET) throw new Error("No secret defined.");
-            const { password, role, ...user_data } = user.toObject();
-            const token = jwt.sign({ ...user_data }, JWT_SECRET, { expiresIn: "1h" });
+            const user_data = user.toObject();
+            const token = jwt.sign({ id: user_data.id, role: user_data.role }, JWT_SECRET, { expiresIn: "1h" });
 
             res.cookie("token", token, {
                 httpOnly: true,

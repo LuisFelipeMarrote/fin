@@ -22,6 +22,7 @@ import GetAdoptionInfo from "../../usecases/Adoption/GetAdoptionInfo.js";
 import GetReceivedAdoptionFormResponses from "../../usecases/FormResponse/GetReceivedAdoptionFormResponses.js";
 import GetPetsToBeCastrated from "../../usecases/Pets/GetPetsToBeCastrated.js";
 import RejectFormResponse from "../../usecases/FormResponse/RejectFormResponse.js";
+import ListOpenAdoptionForms from "../../usecases/FormRequest/ListOpenAdoptionForms.js";
 
 // depois posso fazer um container para os serviços, para isso seria bom fazer uma interface para o redis, por enquanto é isso.
 export default function GetProtectedRouter(
@@ -99,6 +100,7 @@ export default function GetProtectedRouter(
      * birth?: Date,
      * }
      */
+
     protected_router.post("/pets", async (req, res) => {
         try {
             const payload = req.body;
@@ -263,7 +265,7 @@ export default function GetProtectedRouter(
         }
     });
 
-    protected_router.post("/adoption-form-request", async (req, res) => {
+    protected_router.post("/adoption-form-requests", async (req, res) => {
         try {
             const data = req.body;
             const generateTokenForAdoptionFormRequest = new GenerateTokenForAdoptionFormRequest(
@@ -281,6 +283,17 @@ export default function GetProtectedRouter(
         } catch (error) {
             console.log(error);
             res.status(400).send(`Falha no POST /adoption-form-request: ${error}`);
+        }
+    });
+
+    protected_router.get("/adoption-form-requests/active", async (req, res) => {
+        try {
+            const listOpenAdoptionForms = new ListOpenAdoptionForms(repositoryContainer.form_request);
+            const openAdoptionForms = await listOpenAdoptionForms.execute();
+            res.status(200).send(openAdoptionForms);
+        } catch (error) {
+            console.log(error);
+            res.status(400).send(`Falha no GET /adoption-form-requests/active: ${error}`);
         }
     });
 

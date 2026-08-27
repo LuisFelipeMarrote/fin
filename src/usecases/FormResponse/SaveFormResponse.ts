@@ -33,9 +33,10 @@ export default class SaveFormResponse {
         if (!formRequest) throw new Error("No form request associatated with this token.");
         if (!formRequest.isActive()) throw new Error("Form requset is no longer active, no response allowed.");
         let payload = params.payload;
+        console.log("Payload: ", payload);
         if (formRequest.getFormType() == "adoption_term") {
-            let { person_id, ...raw_payload } = params.payload;
-            payload = { enc_person_data: this.EncryptionService.encrypt(person_id), ...raw_payload };
+            let { personId, ...raw_payload } = params.payload;
+            payload = { enc_person_data: this.EncryptionService.encrypt(personId), ...raw_payload };
         }
         const formRequestId: string = formRequest.getId()!;
         const formResponse = new FormResponse({
