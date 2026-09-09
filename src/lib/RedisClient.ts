@@ -31,7 +31,10 @@ export default class RedisClient {
             },
         });
 
-        this.redisClient.on("error", (err) => console.error("Erro no Cliente Redis", err));
+        this.redisClient.on("error", (err) => {
+            console.error("Erro no Cliente Redis", err);
+            throw new Error("Couldn't connect to redis client.");
+        });
     }
 
     async connect(retries = 10): Promise<void> {

@@ -53,7 +53,7 @@ export default class ProcessFormResponse {
             formResponse.processed();
         } catch (error) {
             console.log(error);
-            formResponse.failed(error);
+            formResponse.failed(JSON.stringify(error));
             // talvez um log, nao tenho certeza
         }
         await this.formResponseRepository.update(formResponse);

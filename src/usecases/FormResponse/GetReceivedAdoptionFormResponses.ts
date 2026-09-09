@@ -20,7 +20,7 @@ export default class GetReceivedAdoptionFormResponses {
                         address: raw.payload.address,
                     },
                     pet: {
-                        definitiveName: raw.payload.definitiveName,
+                        definitiveName: raw.payload.new_name,
                         name: raw.formRequest.context.pet.name,
                         photos: mappedUrls.get(raw.formRequest.targetId),
                     },
