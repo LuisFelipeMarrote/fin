@@ -3,8 +3,8 @@ services:
         build:
             context: . # Looks for the Dockerfile in your current root directory
             dockerfile: Dockerfile
-        expose:
-            - "${PORT}" # Maps host port to container port 3000
+        ports:
+            - ${PORT}:${PORT} # Maps host port to container port 3000
         env_file:
             - .env
         environment:

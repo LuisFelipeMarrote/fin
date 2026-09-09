@@ -2,8 +2,8 @@ services:
     web-app:
         build:
             image: ghcr.io/LuisFelipeMarrote/fin:latest
-        expose:
-            - "${PORT}" # Maps host port to container port 3000
+        ports:
+            - ${PORT}:${PORT}
         env_file:
             - .env
         environment:
@@ -24,7 +24,7 @@ services:
             MYSQL_USER: ${DATABASE_USER}
             MYSQL_PASSWORD: ${DATABASE_PASSWORD}
         volumes:
-            - ./mysql-data:/var/lib/mysql
+            - mysql_data:/var/lib/mysql
         healthcheck:
             test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
             interval: 5s

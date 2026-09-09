@@ -41,6 +41,7 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package*.json ./
 COPY --from=builder /app/prisma ./prisma/
+COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 
 # Define a variável de ambiente para o Node rodar em modo de produção otimizado
 ENV NODE_ENV=production

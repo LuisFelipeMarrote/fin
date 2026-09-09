@@ -9,7 +9,6 @@ target/
 bin/
 obj/
 mysql-data/
-prisma/migrations/
 
 # --- Secrets and Local Environment ---
 .env
