@@ -9,13 +9,22 @@ declare const globalThis: {
 export default class PrismaDevClient {
     private prisma: PrismaClient;
     constructor() {
+        if (
+            !process.env.DATABASE_HOST ||
+            !process.env.DATABASE_USER ||
+            !process.env.DATABASE_PASSWORD ||
+            !process.env.DATABASE_NAME ||
+            !process.env.DATABASE_PORT
+        )
+            throw new Error("Couldn't find information to connect to Prisma DB.");
         const adapter = new PrismaMariaDb({
             host: process.env.DATABASE_HOST,
             user: process.env.DATABASE_USER,
             password: process.env.DATABASE_PASSWORD,
             database: process.env.DATABASE_NAME,
             port: Number(process.env.DATABASE_PORT),
-            connectionLimit: 2, // Optional: configure connection pool size
+            connectionLimit: 3, // Optional: configure connection pool size
+            allowPublicKeyRetrieval: true,
         });
 
         const prismaClientSingleton = () => {

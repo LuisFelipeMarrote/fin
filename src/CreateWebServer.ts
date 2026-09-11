@@ -1,6 +1,5 @@
 import "dotenv/config";
 import express, { Application } from "express";
-import cors from "cors";
 import jwt from "jsonwebtoken";
 import cookieParser from "cookie-parser";
 
@@ -23,13 +22,6 @@ export async function CreateWebServer(): Promise<Application> {
 
     app.use(cookieParser());
     app.use(express.json());
-
-    app.use(
-        cors({
-            origin: "https://localhost",
-            credentials: true,
-        })
-    );
 
     function authenticateToken(req: any, res: any, next: any) {
         const token = req.cookies.token;

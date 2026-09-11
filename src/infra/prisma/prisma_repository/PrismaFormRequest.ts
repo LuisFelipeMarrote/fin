@@ -59,6 +59,21 @@ export default class PrismaFormRequest implements InterfaceFormRequestRepository
         return formsRequest;
     }
 
+    async findAllActive(form_type: string): Promise<FormRequest[]> {
+        const raws = await this.prisma.formRequest.findMany({
+            where: {
+                formType: form_type,
+                status: "ACTIVE",
+            },
+            orderBy: {
+                createdAt: "desc",
+            },
+        });
+        if (!raws) return [];
+        const formRequests = raws.map((raw) => this.mapper.fromPersistence(raw));
+        return formRequests;
+    }
+
     async update(formRequest: FormRequest): Promise<FormRequest> {
         const raw = this.mapper.toPersistence(formRequest);
         const result = await this.prisma.formRequest.update({

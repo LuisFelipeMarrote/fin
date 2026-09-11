@@ -22,13 +22,13 @@ export default function GetPublicRouter(
 
             const JWT_SECRET: string | undefined = process.env.JWT_SECRET;
             if (!JWT_SECRET) throw new Error("No secret defined.");
-            const { password, role, ...user_data } = user.toObject();
-            const token = jwt.sign({ ...user_data }, JWT_SECRET, { expiresIn: "1h" });
+            const user_data = user.toObject();
+            const token = jwt.sign({ id: user_data.id, role: user_data.role }, JWT_SECRET, { expiresIn: "1h" });
 
             res.cookie("token", token, {
                 httpOnly: true,
                 secure: true,
-                sameSite: "none",
+                sameSite: "lax",
                 maxAge: 3600000, // 1 hour
             });
             res.status(200).send(user_data);
@@ -39,7 +39,10 @@ export default function GetPublicRouter(
 
     public_router.get("/form-requests/:token", async (req, res) => {
         try {
-            const formRequestStatus = new FormRequestStatus(repositoryContainer.form_request, serviceContainer.photoService);
+            const formRequestStatus = new FormRequestStatus(
+                repositoryContainer.form_request,
+                serviceContainer.photoService
+            );
             const status = await formRequestStatus.execute(req.params.token);
             res.status(200).send(status);
         } catch (error) {
